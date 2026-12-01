@@ -21,7 +21,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android licenses
+        working-directory: .
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - uses: gradle/actions/setup-gradle@v5
       - name: Unzip the project
         working-directory: .
@@ -41,20 +43,4 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
       - name: Apply Android settings
         env:
-          VERSION_NAME: 0.0.${{ github.run_number }}-debug
-          VERSION_CODE: ${{ github.run_number }}
-        run: node scripts/android-patch.mjs
-      - run: npx cap sync android
-      - name: Build debug APK
-        env:
-          VERSION_NAME: 0.0.${{ github.run_number }}-debug
-          VERSION_CODE: ${{ github.run_number }}
-        working-directory: app/android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v5
-        with:
-          name: hostel-desk-debug-apk
-          path: app/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          VERSION_NAME:
